@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Novethic Scraper API by Piloterr – scrape Novethic data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=novethic-scraper"><img src="images/banner.png" alt="Novethic Scraper API by Piloterr – scrape Novethic data as JSON" width="100%"></a>
 </p>
 
 # Novethic Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=novethic-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Novethic Scraper API** lets you extract public data from Novethic as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Novethic Article API** — Read one Novethic story: headline, byline, timestamps, and paragraphs.
-- **Novethic Search API** — List Novethic stories from the front page or a keyword.
+- **Novethic Article API** — Get the headline, summary, author, dates, section, image and opening paragraphs of a Novethic article from its URL, to follow French ESG news.
+- **Novethic Search API** — List Novethic stories from the front page or from a keyword search, with titles and URLs, to follow French ESG and climate news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Novethic Article API](#novethic-article-api) | `/v2/novethic/article` | 100 | Read one Novethic story |
-| [Novethic Search API](#novethic-search-api) | `/v2/novethic/search` | 100 | List Novethic stories from the front page or a keyword. |
+| [Novethic Article API](#novethic-article-api) | `/v2/novethic/article` | 100 | Get the headline, summary, author, dates, section, image and opening paragraphs of a Novethic article from its URL, to follow French ESG news. |
+| [Novethic Search API](#novethic-search-api) | `/v2/novethic/search` | 100 | List Novethic stories from the front page or from a keyword search, with titles and URLs, to follow French ESG and climate news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=novethic-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Novethic Article API
 
-Read one Novethic story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, author, dates, section, image and opening paragraphs of a Novethic article from its URL, to follow French ESG news.
 
 `GET | POST https://api.piloterr.com/v2/novethic/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Novethic story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Novethic article URL. |
+| `query` | string | ✅ | URL of a story on novethic.fr, or its path starting with a slash. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/novethic/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.novethic.fr/environnement/transition-energetique/2050-la-france-a-les-moyens-datteindre-la-neutralite-carbone-avec-ou-sans-nouveau-nucleaire",
+        "query": "https://www.novethic.fr/environnement/climat/le-plus-gros-echec-de-lhistoire-des-cop-a-antalya-les-energies-fossiles-font-derailler-les-negociations-climatiques",
     },
     timeout=120,
 )
@@ -86,12 +86,15 @@ type NovethicArticle = {
   title?: string;
   authors?: string[];
   section?: string;
+  image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
+  description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.novethic.fr/environnement/transition-energetique/2050-la-france-a-les-moyens-datteindre-la-neutralite-carbone-avec-ou-sans-nouveau-nucleaire",
+  "query": "https://www.novethic.fr/environnement/climat/le-plus-gros-echec-de-lhistoire-des-cop-a-antalya-les-energies-fossiles-font-derailler-les-negociations-climatiques",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/novethic/article?${params}`, {
@@ -112,7 +115,7 @@ POST https://api.piloterr.com/v2/novethic/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.novethic.fr/environnement/transition-energetique/2050-la-france-a-les-moyens-datteindre-la-neutralite-carbone-avec-ou-sans-nouveau-nucleaire"}
+{"query": "https://www.novethic.fr/environnement/climat/le-plus-gros-echec-de-lhistoire-des-cop-a-antalya-les-energies-fossiles-font-derailler-les-negociations-climatiques"}
 ```
 </details>
 
@@ -122,17 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.novethic.fr/environnement/transition-energetique/2050-la-france-a-les-moyens-datteindre-la-neutralite-carbone-avec-ou-sans-no…",
-  "title": "2050 : la France a les moyens d’atteindre la neutralité carbone, avec ou sans nouveau nucléaire",
+  "url": "https://www.novethic.fr/economie-et-social/transformation-de-leconomie/les-motivations-de-ressources-sont-secondaires-ce-que-donald-trump…",
+  "title": "\"Les motivations de ressources sont secondaires\" : ce que Donald Trump cherche vraiment à Cuba",
   "authors": [
     "example"
   ],
-  "section": "Transition énergétique",
+  "section": "Transformation de l'économie",
+  "image_url": "https://www.novethic.fr/wp-content/uploads/2026/12/YAMIL-LAGE-AFP-Cuba-frappe-Etats-Unis-Donald-Trump.jpg",
   "paragraphs": [
-    "Recevoir la newsletter Environnement",
-    "Recevoir la newsletter Économie & Social"
+    "Après avoir privé Cuba de ses approvisionnements pétroliers, Washington a frappé des installations militaires à La Havane. Si les ressour…",
+    "\"Notre frappe contre Cuba a été un succès total.\" Sur Truth Social, Donald Trump n'a pas caché sa satisfaction après l'opération militair…"
   ],
-  "published_at": "2026-12-02T14:03:19+00:00"
+  "updated_at": "2026-12-28T13:35:51+00:00",
+  "description": "\"Notre frappe contre Cuba a été un succès total.\" Sur Truth Social, Donald Trump n'a pas caché sa satisfaction après l'opération militair…",
+  "published_at": "2026-12-28T13:35:49+00:00"
 }
 ```
 
@@ -140,16 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Author names. |
+| `section` | string | Section of the story, such as Climat. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text of the page in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601. |
+| `description` | string | Summary published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## Novethic Search API
 
-List Novethic stories from the front page or a keyword.
+List Novethic stories from the front page or from a keyword search, with titles and URLs, to follow French ESG and climate news.
 
 `GET | POST https://api.piloterr.com/v2/novethic/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +166,8 @@ List Novethic stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Novethic URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a keyword for the site search, or a full novethic.fr URL. |
+| `page` | number | — | For the front page, a slice of 20 cards, starting at 1. |
 
 ### Python example
 
@@ -171,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/novethic/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.novethic.fr",
+        "query": "climat",
     },
     timeout=120,
 )
@@ -199,7 +208,7 @@ type NovethicSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.novethic.fr",
+  "query": "climat",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/novethic/search?${params}`, {
@@ -220,7 +229,7 @@ POST https://api.piloterr.com/v2/novethic/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.novethic.fr"}
+{"query": "climat"}
 ```
 </details>
 
@@ -232,16 +241,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.novethic.fr/environnement/transition-energetique/2050-la-france-a-les-moyens-datteindre-la-neutralite-carbone-avec-ou-sans-no…",
-      "title": "2050 : la France a les moyens d’atteindre la neutralité carbone, avec ou sans nouveau nucléaire"
+      "url": "https://www.novethic.fr/economie-et-social/transformation-de-leconomie/2026-10-chiffres-bilan-economique-france",
+      "title": "2026 : 10 chiffres pour comprendre l'économie française au-delà du PIB"
+    },
+    {
+      "url": "https://www.novethic.fr/environnement/climat/2026-dans-le-retro-lunion-europeenne-a-la-recherche-de-la-souverainete-perdue",
+      "title": "2026 dans le rétro : L’Union européenne, à la recherche de la souveraineté perdue"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 22
+    "per_page": 19,
+    "total_pages": 1,
+    "total_results": 19
   }
 }
 ```
@@ -250,10 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Story cards: title, url and, when the card has one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (cards returned), total_results, total_pages and next. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -287,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Novethic plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Novethic plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=novethic-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -303,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/novethic/article` **100**, `/v2/novethic/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/novethic/article` **100**, `/v2/novethic/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=novethic-scraper) for plans.
 
 ### What data does the Novethic API return?
 
-Each endpoint returns structured JSON: **Novethic Article** — `url`, `title`, `authors`, `section`, `paragraphs`, `published_at`; **Novethic Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **Novethic Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Novethic Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Novethic results?
 
@@ -346,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=novethic-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=novethic-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=novethic-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=novethic-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Novethic is a trademark of its respective owner. This repository is not affiliated with or endorsed by Novethic. Examples are released under the MIT license.</sub>
